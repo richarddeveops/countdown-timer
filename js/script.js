@@ -1,6 +1,7 @@
-// countdown-timer: direct, beginner-readable browser logic.
+// T-minus countdown: set a target and update the display with one-shot timers.
 const result=document.getElementById("result");
-const runApp=()=>{const value=document.getElementById("entry").value.trim();if(value===""){result.innerHTML="Enter a value first.";return;}result.innerHTML=value;};
-const saveItem=()=>{const value=document.getElementById("entry").value.trim();if(value===""){result.innerHTML="Enter a value first.";return;}let items=JSON.parse(localStorage.getItem("countdown-timer-items")||"[]");items.push(value);localStorage.setItem("countdown-timer-items",JSON.stringify(items));result.innerHTML="Saved: "+value;};
-const showItems=()=>{let items=JSON.parse(localStorage.getItem("countdown-timer-items")||"[]");if(items.length>0){result.innerHTML=items.map((item,index)=>(index+1)+". "+item).join("<br>");}else{result.innerHTML="Nothing saved yet."; }};
-document.getElementById("controls").innerHTML="<input id=\"entry\" type=\"datetime-local\"><button onclick=\"runApp()\">Check time remaining</button>";
+let countdownTimer=null;let targetTime=0;
+const showRemaining=()=>{const difference=targetTime-Date.now();if(difference<=0){result.innerHTML="00 : 00 : 00 : 00<br>THE MOMENT IS HERE";countdownTimer=null;return;}const days=Math.floor(difference/86400000);const hours=Math.floor(difference%86400000/3600000);const minutes=Math.floor(difference%3600000/60000);const seconds=Math.floor(difference%60000/1000);result.innerHTML=days+" days<br>"+hours+" hours · "+minutes+" minutes · "+seconds+" seconds";countdownTimer=setTimeout(showRemaining,1000);};
+const startCountdown=()=>{const value=document.getElementById("entry").value;if(value===""){result.innerHTML="Choose a target date and time.";return;}targetTime=new Date(value).getTime();if(targetTime<=Date.now()){result.innerHTML="Choose a future date and time.";return;}if(countdownTimer!==null){clearTimeout(countdownTimer);}showRemaining();};
+const stopCountdown=()=>{if(countdownTimer!==null){clearTimeout(countdownTimer);countdownTimer=null;}result.innerHTML="Countdown paused. Set the target again to restart.";};
+document.getElementById("controls").innerHTML='<input id="entry" type="datetime-local"><button onclick="startCountdown()">Start countdown</button><button onclick="stopCountdown()">Pause</button>';
